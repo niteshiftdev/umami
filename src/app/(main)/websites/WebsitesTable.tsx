@@ -1,5 +1,6 @@
 import { DataColumn, DataTable, type DataTableProps, Icon } from '@umami/react-zen';
 import type { ReactNode } from 'react';
+import { DateDistance } from '@/components/common/DateDistance';
 import { LinkButton } from '@/components/common/LinkButton';
 import { useMessages, useNavigation } from '@/components/hooks';
 import { SquarePen } from '@/components/icons';
@@ -21,6 +22,9 @@ export function WebsitesTable({ showActions, renderLink, ...props }: WebsitesTab
         {renderLink}
       </DataColumn>
       <DataColumn id="domain" label={formatMessage(labels.domain)} />
+      <DataColumn id="created" label={formatMessage(labels.created)}>
+        {(row: any) => (row.createdAt ? <DateDistance date={new Date(row.createdAt)} /> : null)}
+      </DataColumn>
       {showActions && (
         <DataColumn id="action" label=" " align="end">
           {(row: any) => {
