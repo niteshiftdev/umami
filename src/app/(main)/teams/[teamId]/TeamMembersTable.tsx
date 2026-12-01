@@ -1,8 +1,11 @@
 import { DataColumn, DataTable, Row } from '@umami/react-zen';
+import classNames from 'classnames';
+import { DateDistance } from '@/components/common/DateDistance';
 import { useMessages } from '@/components/hooks';
 import { ROLES } from '@/lib/constants';
 import { TeamMemberEditButton } from './TeamMemberEditButton';
 import { TeamMemberRemoveButton } from './TeamMemberRemoveButton';
+import styles from './TeamMembersTable.module.css';
 
 export function TeamMembersTable({
   data = [],
@@ -15,11 +18,26 @@ export function TeamMembersTable({
 }) {
   const { formatMessage, labels } = useMessages();
 
-  const roles = {
-    [ROLES.teamOwner]: formatMessage(labels.teamOwner),
-    [ROLES.teamManager]: formatMessage(labels.teamManager),
-    [ROLES.teamMember]: formatMessage(labels.teamMember),
+  const roleLabels: Record<string, string> = {
+    [ROLES.teamOwner]: formatMessage(labels.owner),
+    [ROLES.teamManager]: formatMessage(labels.manager),
+    [ROLES.teamMember]: formatMessage(labels.member),
     [ROLES.teamViewOnly]: formatMessage(labels.viewOnly),
+    owner: formatMessage(labels.owner),
+    manager: formatMessage(labels.manager),
+    member: formatMessage(labels.member),
+    'view-only': formatMessage(labels.viewOnly),
+  };
+
+  const roleBadges: Record<string, string> = {
+    [ROLES.teamOwner]: styles.owner,
+    [ROLES.teamManager]: styles.manager,
+    [ROLES.teamMember]: styles.member,
+    [ROLES.teamViewOnly]: styles.viewOnly,
+    owner: styles.owner,
+    manager: styles.manager,
+    member: styles.member,
+    'view-only': styles.viewOnly,
   };
 
   return (
@@ -28,7 +46,15 @@ export function TeamMembersTable({
         {(row: any) => row?.user?.username}
       </DataColumn>
       <DataColumn id="role" label={formatMessage(labels.role)}>
-        {(row: any) => roles[row?.role]}
+        {(row: any) => {
+          const roleClass = roleBadges[row?.role] || styles.viewOnly;
+          const roleLabel = roleLabels[row?.role] || row?.role;
+
+          return <span className={classNames(styles.badge, roleClass)}>{roleLabel}</span>;
+        }}
+      </DataColumn>
+      <DataColumn id="joined" label={formatMessage(labels.joined)}>
+        {(row: any) => <DateDistance date={new Date(row?.createdAt)} />}
       </DataColumn>
       {allowEdit && (
         <DataColumn id="action" align="end">
