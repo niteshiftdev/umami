@@ -52,7 +52,7 @@ export function BoardWidgetForm({
     <form onSubmit={handleSubmit}>
       <Column gap="4">
         {error && (
-          <Text color="danger" size="2">
+          <Text size="2" style={{ color: 'var(--red-9, #e5484d)' }}>
             {error}
           </Text>
         )}

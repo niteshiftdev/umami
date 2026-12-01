@@ -53,7 +53,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ boa
   }
 
   if (widgets) {
-    const uniqueWebsiteIds = [...new Set(widgets.map(widget => widget.websiteId))];
+    const uniqueWebsiteIds: string[] = Array.from(
+      new Set(widgets.map((widget: { websiteId: string }) => widget.websiteId)),
+    );
     for (const websiteId of uniqueWebsiteIds) {
       if (!(await canViewWebsite(auth, websiteId))) {
         return unauthorized();

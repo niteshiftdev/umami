@@ -61,7 +61,6 @@ export function BoardWidgetCard({
             title={getBoardMetricLabel(widget.metric)}
             metric={formatMessage(labels.visitors)}
             limit={10}
-            allowDownload={false}
             showMore={false}
             filterLink={false}
           />
