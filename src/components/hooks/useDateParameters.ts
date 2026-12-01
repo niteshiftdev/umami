@@ -3,15 +3,18 @@ import { useTimezone } from './useTimezone';
 
 export function useDateParameters() {
   const {
-    dateRange: { startDate, endDate, unit },
+    dateRange: { startDate, endDate, unit, value },
   } = useDateRange();
-  const { timezone, localToUtc, canonicalizeTimezone } = useTimezone();
+  const { timezone, toUtc, localToUtc, canonicalizeTimezone } = useTimezone();
+  const convertToUtc = value === 'yesterday' ? toUtc : localToUtc;
+  const start = convertToUtc(startDate);
+  const end = convertToUtc(endDate);
 
   return {
-    startAt: +localToUtc(startDate),
-    endAt: +localToUtc(endDate),
-    startDate: localToUtc(startDate).toISOString(),
-    endDate: localToUtc(endDate).toISOString(),
+    startAt: +start,
+    endAt: +end,
+    startDate: start.toISOString(),
+    endDate: end.toISOString(),
     unit,
     timezone: canonicalizeTimezone(timezone),
   };

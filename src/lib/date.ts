@@ -127,6 +127,10 @@ export function getTimezone() {
 }
 
 export function parseDateValue(value: string) {
+  if (value === 'yesterday') {
+    return { num: 0, unit: 'day' };
+  }
+
   const match = value.match?.(/^(?<num>[0-9-]+)(?<unit>hour|day|week|month|year)$/);
 
   if (!match) return null;
@@ -172,15 +176,17 @@ export function parseDateRange(value: string, locale = 'en-US', timezone?: strin
         unit,
         value,
       };
-    case 'day':
+    case 'day': {
+      const day = value === 'yesterday' ? subDays(now, 1) : now;
       return {
-        startDate: num ? subDays(startOfDay(now), num) : startOfDay(now),
-        endDate: endOfDay(now),
+        startDate: subDays(startOfDay(day), num),
+        endDate: endOfDay(day),
         unit: num ? 'day' : 'hour',
         offset: 0,
         num: num || 1,
         value,
       };
+    }
     case 'week':
       return {
         startDate: num
