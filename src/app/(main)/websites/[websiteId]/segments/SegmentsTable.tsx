@@ -1,6 +1,7 @@
 import { DataColumn, DataTable, type DataTableProps, Row } from '@umami/react-zen';
 import Link from 'next/link';
 import { SegmentDeleteButton } from '@/app/(main)/websites/[websiteId]/segments/SegmentDeleteButton';
+import { SegmentDuplicateButton } from '@/app/(main)/websites/[websiteId]/segments/SegmentDuplicateButton';
 import { SegmentEditButton } from '@/app/(main)/websites/[websiteId]/segments/SegmentEditButton';
 import { DateDistance } from '@/components/common/DateDistance';
 import { useMessages, useNavigation } from '@/components/hooks';
@@ -8,6 +9,7 @@ import { useMessages, useNavigation } from '@/components/hooks';
 export function SegmentsTable(props: DataTableProps) {
   const { formatMessage, labels } = useMessages();
   const { websiteId, renderUrl } = useNavigation();
+  const existingNames = (props.data ?? []).map((row: any) => row.name);
 
   return (
     <DataTable {...props}>
@@ -21,13 +23,20 @@ export function SegmentsTable(props: DataTableProps) {
       <DataColumn id="created" label={formatMessage(labels.created)}>
         {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
       </DataColumn>
-      <DataColumn id="action" align="end" width="100px">
+      <DataColumn id="action" align="end" width="140px">
         {(row: any) => {
-          const { id, name } = row;
+          const { id, name, type, parameters } = row;
 
           return (
             <Row>
               <SegmentEditButton segmentId={id} websiteId={websiteId} />
+              <SegmentDuplicateButton
+                websiteId={websiteId}
+                name={name}
+                type={type}
+                parameters={parameters}
+                existingNames={existingNames}
+              />
               <SegmentDeleteButton segmentId={id} websiteId={websiteId} name={name} />
             </Row>
           );
