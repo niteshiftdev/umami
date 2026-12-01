@@ -128,25 +128,34 @@ export function hasBlockedIp(clientIp: string): boolean {
     return false;
   }
 
-  const ips = ignoreIps.split(',').map(n => n.trim());
+  let addr: ipaddr.IPv4 | ipaddr.IPv6;
+  try {
+    addr = ipaddr.process(clientIp);
+  } catch {
+    return false;
+  }
+
+  const ips = ignoreIps
+    .split(',')
+    .map(n => n.trim())
+    .filter(Boolean);
 
   return ips.some(ip => {
-    if (ip === clientIp) {
-      return true;
-    }
-
-    // CIDR notation
-    if (ip.indexOf('/') > 0) {
-      try {
-        const addr = ipaddr.parse(clientIp);
+    try {
+      // CIDR notation
+      if (ip.indexOf('/') > 0) {
         const range = ipaddr.parseCIDR(ip);
 
         return addr.kind() === range[0].kind() && addr.match(range);
-      } catch {
-        return false;
       }
-    }
 
-    return false;
+      const target = ipaddr.process(ip);
+
+      return (
+        addr.kind() === target.kind() && addr.toNormalizedString() === target.toNormalizedString()
+      );
+    } catch {
+      return false;
+    }
   });
 }
