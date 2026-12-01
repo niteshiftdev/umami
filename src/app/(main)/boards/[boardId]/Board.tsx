@@ -26,6 +26,7 @@ import {
   useUserWebsitesQuery,
 } from '@/components/hooks';
 import { ArrowLeft, Check, Edit, Plus, X } from '@/components/icons';
+import { WebsiteDateFilter } from '@/components/input/WebsiteDateFilter';
 import type { BoardWidget } from '@/lib/boards';
 import { BoardWidgetCard } from './BoardWidgetCard';
 import { BoardWidgetForm } from './BoardWidgetForm';
@@ -185,9 +186,10 @@ export function Board({ boardId }: { boardId: string }) {
                 )}
               </Row>
 
-              <Row alignItems="center" gap="2">
+              <Row alignItems="center" gap="3" wrap="wrap">
+                {!isEditing && <WebsiteDateFilter showAllTime={false} />}
                 {isEditing ? (
-                  <>
+                  <Row alignItems="center" gap="2">
                     <Button onPress={() => setModalWidget('new')} data-test="button-add-widget">
                       <Icon size="sm">
                         <Plus />
@@ -216,7 +218,7 @@ export function Board({ boardId }: { boardId: string }) {
                       </Icon>
                       <Text>{formatMessage(labels.save)}</Text>
                     </Button>
-                  </>
+                  </Row>
                 ) : (
                   <Button onPress={handleStartEdit} data-test="button-edit-board">
                     <Icon size="sm">
@@ -231,10 +233,7 @@ export function Board({ boardId }: { boardId: string }) {
             {widgets.length === 0 ? (
               <Panel>
                 <Column alignItems="center" justifyContent="center" gap="4" paddingY="8">
-                  <Text color="muted">
-                    This board has no widgets yet. Add website metric charts to build your
-                    dashboard.
-                  </Text>
+                  <Text color="muted">This board has no widgets yet.</Text>
                   <Button
                     variant="primary"
                     data-test="button-add-first-widget"

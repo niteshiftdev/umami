@@ -20,19 +20,6 @@ export const BOARD_WIDGET_METRICS = [
 
 export type BoardWidgetMetric = (typeof BOARD_WIDGET_METRICS)[number];
 
-export const BOARD_DATE_RANGES = [
-  { value: '0day', label: 'Today' },
-  { value: '24hour', label: 'Last 24 hours' },
-  { value: '0week', label: 'This week' },
-  { value: '7day', label: 'Last 7 days' },
-  { value: '0month', label: 'This month' },
-  { value: '30day', label: 'Last 30 days' },
-  { value: '90day', label: 'Last 90 days' },
-  { value: '0year', label: 'This year' },
-  { value: '6month', label: 'Last 6 months' },
-  { value: '12month', label: 'Last 12 months' },
-] as const;
-
 export const BOARD_METRIC_OPTIONS: {
   value: BoardWidgetMetric;
   label: string;
@@ -59,8 +46,8 @@ export const boardWidgetSchema = z.object({
   id: z.string().min(1).max(64),
   websiteId: z.uuid(),
   metric: z.enum(BOARD_WIDGET_METRICS),
-  dateRange: z.string().min(1).max(64),
   title: z.string().max(100).optional(),
+  dateRange: z.string().max(64).optional(),
 });
 
 export type BoardWidget = z.infer<typeof boardWidgetSchema>;
@@ -76,8 +63,4 @@ export interface BoardData {
 
 export function getBoardMetricLabel(metric: string): string {
   return BOARD_METRIC_OPTIONS.find(m => m.value === metric)?.label || metric;
-}
-
-export function getBoardDateRangeLabel(dateRange: string): string {
-  return BOARD_DATE_RANGES.find(r => r.value === dateRange)?.label || dateRange;
 }

@@ -2,12 +2,7 @@
 import { Button, Column, Label, ListItem, Row, Select, Text, TextField } from '@umami/react-zen';
 import { useState } from 'react';
 import { useMessages } from '@/components/hooks';
-import {
-  BOARD_DATE_RANGES,
-  BOARD_METRIC_OPTIONS,
-  type BoardWidget,
-  type BoardWidgetMetric,
-} from '@/lib/boards';
+import { BOARD_METRIC_OPTIONS, type BoardWidget, type BoardWidgetMetric } from '@/lib/boards';
 
 export interface BoardWidgetFormProps {
   websites: { id: string; name: string; domain?: string }[];
@@ -27,7 +22,6 @@ export function BoardWidgetForm({
     initialWidget?.websiteId || websites[0]?.id || '',
   );
   const [metric, setMetric] = useState<BoardWidgetMetric>(initialWidget?.metric || 'pageviews');
-  const [dateRange, setDateRange] = useState<string>(initialWidget?.dateRange || '7day');
   const [title, setTitle] = useState<string>(initialWidget?.title || '');
   const [error, setError] = useState<string>('');
 
@@ -49,7 +43,6 @@ export function BoardWidgetForm({
       id,
       websiteId,
       metric,
-      dateRange,
       title: title.trim() || undefined,
     });
     onClose();
@@ -96,21 +89,6 @@ export function BoardWidgetForm({
             data-test="select-widget-metric"
           >
             {BOARD_METRIC_OPTIONS.map(opt => (
-              <ListItem key={opt.value} id={opt.value}>
-                {opt.label}
-              </ListItem>
-            ))}
-          </Select>
-        </Column>
-
-        <Column gap="1">
-          <Label>Date range</Label>
-          <Select
-            value={dateRange}
-            onChange={val => setDateRange(String(val))}
-            data-test="select-widget-daterange"
-          >
-            {BOARD_DATE_RANGES.map(opt => (
               <ListItem key={opt.value} id={opt.value}>
                 {opt.label}
               </ListItem>

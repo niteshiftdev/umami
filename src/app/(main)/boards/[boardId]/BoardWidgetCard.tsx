@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { WebsiteChart } from '@/app/(main)/websites/[websiteId]/WebsiteChart';
 import { WebsiteMetricsBar } from '@/app/(main)/websites/[websiteId]/WebsiteMetricsBar';
 import { Panel } from '@/components/common/Panel';
-import { DateRangeContext, useMessages } from '@/components/hooks';
+import { useMessages } from '@/components/hooks';
 import { ArrowDown, ArrowUp, Edit, GripVertical, Trash } from '@/components/icons';
 import { EventsChart } from '@/components/metrics/EventsChart';
 import { MetricsTable } from '@/components/metrics/MetricsTable';
 import { WeeklyTraffic } from '@/components/metrics/WeeklyTraffic';
 import { WorldMap } from '@/components/metrics/WorldMap';
-import { type BoardWidget, getBoardDateRangeLabel, getBoardMetricLabel } from '@/lib/boards';
+import { type BoardWidget, getBoardMetricLabel } from '@/lib/boards';
 
 export interface BoardWidgetCardProps {
   widget: BoardWidget;
@@ -40,7 +40,6 @@ export function BoardWidgetCard({
 }: BoardWidgetCardProps) {
   const { formatMessage, labels } = useMessages();
   const title = widget.title || getBoardMetricLabel(widget.metric);
-  const dateLabel = getBoardDateRangeLabel(widget.dateRange);
 
   const renderChart = () => {
     switch (widget.metric) {
@@ -103,22 +102,14 @@ export function BoardWidgetCard({
             <Heading size="2" style={{ margin: 0 }}>
               {title}
             </Heading>
-            <Row alignItems="center" gap="2" wrap="wrap">
-              <Link
-                href={`/websites/${widget.websiteId}`}
-                style={{ fontSize: '0.85rem', textDecoration: 'none' }}
-              >
-                <Text color="muted" size="2">
-                  {websiteName || widget.websiteId}
-                </Text>
-              </Link>
+            <Link
+              href={`/websites/${widget.websiteId}`}
+              style={{ fontSize: '0.85rem', textDecoration: 'none' }}
+            >
               <Text color="muted" size="2">
-                ·
+                {websiteName || widget.websiteId}
               </Text>
-              <Text color="muted" size="2">
-                {dateLabel}
-              </Text>
-            </Row>
+            </Link>
           </Column>
         </Row>
 
@@ -175,9 +166,7 @@ export function BoardWidgetCard({
       </Row>
 
       <div style={{ flex: 1, minHeight: widget.metric === 'stats' ? '136px' : '320px' }}>
-        <DateRangeContext.Provider value={widget.dateRange}>
-          {renderChart()}
-        </DateRangeContext.Provider>
+        {renderChart()}
       </div>
     </Panel>
   );
