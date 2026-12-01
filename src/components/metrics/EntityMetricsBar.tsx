@@ -5,16 +5,15 @@ import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricsBar } from '@/components/metrics/MetricsBar';
 import { formatLongNumber } from '@/lib/format';
 
-export function LinkMetricsBar({
-  linkId,
-}: {
-  linkId: string;
-  showChange?: boolean;
-  compareMode?: boolean;
-}) {
+export interface EntityMetricsBarProps {
+  id: string;
+  type?: 'link' | 'pixel' | string;
+}
+
+export function EntityMetricsBar({ id }: EntityMetricsBarProps) {
   const { isAllTime } = useDateRange();
   const { formatMessage, labels } = useMessages();
-  const { data, isLoading, isFetching, error } = useWebsiteStatsQuery(linkId);
+  const { data, isLoading, isFetching, error } = useWebsiteStatsQuery(id);
 
   const { pageviews, visitors, visits, comparison } = data || {};
 

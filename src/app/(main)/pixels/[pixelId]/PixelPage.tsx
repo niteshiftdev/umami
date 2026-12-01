@@ -2,13 +2,13 @@
 import { Column, Grid } from '@umami/react-zen';
 import { PixelControls } from '@/app/(main)/pixels/[pixelId]/PixelControls';
 import { PixelHeader } from '@/app/(main)/pixels/[pixelId]/PixelHeader';
-import { PixelMetricsBar } from '@/app/(main)/pixels/[pixelId]/PixelMetricsBar';
 import { PixelPanels } from '@/app/(main)/pixels/[pixelId]/PixelPanels';
 import { PixelProvider } from '@/app/(main)/pixels/PixelProvider';
 import { ExpandedViewModal } from '@/app/(main)/websites/[websiteId]/ExpandedViewModal';
 import { WebsiteChart } from '@/app/(main)/websites/[websiteId]/WebsiteChart';
 import { PageBody } from '@/components/common/PageBody';
 import { Panel } from '@/components/common/Panel';
+import { EntityMetricsBar } from '@/components/metrics/EntityMetricsBar';
 
 const excludedIds = ['path', 'entry', 'exit', 'title', 'language', 'screen', 'event'];
 
@@ -20,7 +20,7 @@ export function PixelPage({ pixelId }: { pixelId: string }) {
           <PageBody gap>
             <PixelHeader />
             <PixelControls pixelId={pixelId} />
-            <PixelMetricsBar pixelId={pixelId} showChange={true} />
+            <EntityMetricsBar id={pixelId} type="pixel" />
             <Panel>
               <WebsiteChart websiteId={pixelId} />
             </Panel>
