@@ -42,16 +42,17 @@ export function Board({ boardId }: { boardId: string }) {
   const { mutateAsync: saveBoard, isPending: isSaving } = useUpdateQuery(`/boards/${boardId}`);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [draftWidgets, setDraftWidgets] = useState<BoardWidget[]>([]);
   const [modalWidget, setModalWidget] = useState<BoardWidget | 'new' | null>(null);
 
   useEffect(() => {
-    if (board && !isEditing) {
+    if (board && !isEditing && !isEditingTitle) {
       setDraftName(board.name);
       setDraftWidgets(Array.isArray(board.widgets) ? board.widgets : []);
     }
-  }, [board, isEditing]);
+  }, [board, isEditing, isEditingTitle]);
 
   const websites = useMemo(
     () => (Array.isArray(websitesResult?.data) ? websitesResult.data : []),
@@ -68,11 +69,36 @@ export function Board({ boardId }: { boardId: string }) {
 
   const widgets = isEditing ? draftWidgets : Array.isArray(board?.widgets) ? board.widgets : [];
 
+  const handleSaveTitle = async () => {
+    if (!board) {
+      return;
+    }
+    const trimmedName = draftName.trim();
+    if (!trimmedName || trimmedName === board.name) {
+      setDraftName(board.name);
+      setIsEditingTitle(false);
+      return;
+    }
+
+    await saveBoard(
+      { name: trimmedName },
+      {
+        onSuccess: () => {
+          toast(formatMessage(messages.saved));
+          touch(`board:${boardId}`);
+          touch('boards');
+          setIsEditingTitle(false);
+        },
+      },
+    );
+  };
+
   const handleStartEdit = () => {
     if (board) {
       setDraftName(board.name);
       setDraftWidgets(Array.isArray(board.widgets) ? [...board.widgets] : []);
     }
+    setIsEditingTitle(false);
     setIsEditing(true);
   };
 
@@ -171,18 +197,54 @@ export function Board({ boardId }: { boardId: string }) {
                     </Icon>
                   </Button>
                 </Link>
-                {isEditing ? (
+                {isEditing || isEditingTitle ? (
                   <TextField
                     value={draftName}
                     onChange={setDraftName}
                     aria-label="Board name"
                     data-test="input-board-title"
+                    autoFocus={isEditingTitle}
                     style={{ minWidth: '240px' }}
+                    onBlur={() => {
+                      if (isEditingTitle && !isEditing) {
+                        handleSaveTitle();
+                      }
+                    }}
+                    onKeyDown={e => {
+                      if (isEditingTitle && !isEditing) {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSaveTitle();
+                        } else if (e.key === 'Escape') {
+                          setDraftName(board.name);
+                          setIsEditingTitle(false);
+                        }
+                      }
+                    }}
                   />
                 ) : (
-                  <Heading size="4" style={{ margin: 0 }}>
-                    {board.name}
-                  </Heading>
+                  <button
+                    type="button"
+                    data-test="button-board-title-inline"
+                    onClick={() => {
+                      setDraftName(board.name);
+                      setIsEditingTitle(true);
+                    }}
+                    title="Click to rename board"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: '4px 8px',
+                      margin: '-4px -8px',
+                      borderRadius: '6px',
+                      cursor: 'text',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <Heading size="4" style={{ margin: 0 }}>
+                      {board.name}
+                    </Heading>
+                  </button>
                 )}
               </Row>
 
