@@ -1,6 +1,6 @@
 import { Column, type ColumnProps, FloatingTooltip, useTheme } from '@umami/react-zen';
 import { colord } from 'colord';
-import { useMemo, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
 import {
   useCountryNames,
@@ -68,8 +68,10 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
     );
   };
 
+  const isSelectable = (code: string) => clickable && !!code && code !== 'AQ';
+
   const handleClick = (code: string) => {
-    if (!clickable || !code || code === 'AQ') return;
+    if (!isSelectable(code)) return;
     router.replace(updateParams({ country: selectedCountry === code ? undefined : `eq.${code}` }));
   };
 
@@ -86,6 +88,8 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
             {({ geographies }) => {
               return geographies.map(geo => {
                 const code = ISO_COUNTRIES[geo.id];
+                const selectable = isSelectable(code);
+                const cursor = selectable ? 'pointer' : undefined;
 
                 return (
                   <Geography
@@ -95,14 +99,21 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
                     stroke={colors.map.strokeColor}
                     opacity={getOpacity(code)}
                     style={{
-                      default: { outline: 'none', cursor: clickable ? 'pointer' : undefined },
-                      hover: {
-                        outline: 'none',
-                        fill: colors.map.hoverColor,
-                        cursor: clickable ? 'pointer' : undefined,
-                      },
+                      default: { outline: 'none', cursor },
+                      hover: { outline: 'none', fill: colors.map.hoverColor, cursor },
                       pressed: { outline: 'none' },
                     }}
+                    {...(selectable && {
+                      role: 'button',
+                      'aria-label': countryNames[code] || code,
+                      'aria-pressed': selectedCountry === code,
+                      onKeyDown: (e: KeyboardEvent<SVGPathElement>) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleClick(code);
+                        }
+                      },
+                    })}
                     onClick={() => handleClick(code)}
                     onMouseOver={() => handleHover(code)}
                     onMouseOut={() => setTooltipPopup(null)}

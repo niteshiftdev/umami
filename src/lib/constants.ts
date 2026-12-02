@@ -563,6 +563,7 @@ export const ISO_COUNTRIES = {
   SPM: 'PM',
   SRB: 'RS',
   SUR: 'SR',
+  SSD: 'SS',
   STP: 'ST',
   SVK: 'SK',
   SVN: 'SI',
