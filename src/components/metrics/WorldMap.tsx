@@ -1,11 +1,12 @@
 import { Column, type ColumnProps, FloatingTooltip, useTheme } from '@umami/react-zen';
 import { colord } from 'colord';
-import { useMemo, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
 import {
   useCountryNames,
   useLocale,
   useMessages,
+  useNavigation,
   useWebsiteMetricsQuery,
 } from '@/components/hooks';
 import { getThemeColors } from '@/lib/colors';
@@ -25,6 +26,9 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
   const { locale } = useLocale();
   const { formatMessage, labels } = useMessages();
   const { countryNames } = useCountryNames(locale);
+  const { router, updateParams, query } = useNavigation();
+  const selectedCountry = query.country?.startsWith('eq.') ? query.country.slice(3) : undefined;
+  const clickable = !!websiteId && !data;
   const visitorsLabel = formatMessage(labels.visitors).toLocaleLowerCase(locale);
   const unknownLabel = formatMessage(labels.unknown);
 
@@ -64,6 +68,13 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
     );
   };
 
+  const isSelectable = (code: string) => clickable && !!code && code !== 'AQ';
+
+  const handleClick = (code: string) => {
+    if (!isSelectable(code)) return;
+    router.replace(updateParams({ country: selectedCountry === code ? undefined : `eq.${code}` }));
+  };
+
   return (
     <Column
       {...props}
@@ -77,6 +88,8 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
             {({ geographies }) => {
               return geographies.map(geo => {
                 const code = ISO_COUNTRIES[geo.id];
+                const selectable = isSelectable(code);
+                const cursor = selectable ? 'pointer' : undefined;
 
                 return (
                   <Geography
@@ -86,10 +99,22 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
                     stroke={colors.map.strokeColor}
                     opacity={getOpacity(code)}
                     style={{
-                      default: { outline: 'none' },
-                      hover: { outline: 'none', fill: colors.map.hoverColor },
+                      default: { outline: 'none', cursor },
+                      hover: { outline: 'none', fill: colors.map.hoverColor, cursor },
                       pressed: { outline: 'none' },
                     }}
+                    {...(selectable && {
+                      role: 'button',
+                      'aria-label': countryNames[code] || code,
+                      'aria-pressed': selectedCountry === code,
+                      onKeyDown: (e: KeyboardEvent<SVGPathElement>) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleClick(code);
+                        }
+                      },
+                    })}
+                    onClick={() => handleClick(code)}
                     onMouseOver={() => handleHover(code)}
                     onMouseOut={() => setTooltipPopup(null)}
                   />
