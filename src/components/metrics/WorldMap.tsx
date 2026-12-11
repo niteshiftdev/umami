@@ -107,6 +107,16 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
                     onMouseOver={() => handleHover(code)}
                     onMouseOut={() => setTooltipPopup(null)}
                     onClick={() => handleClick(code)}
+                    tabIndex={clickable ? 0 : -1}
+                    role={clickable ? 'button' : undefined}
+                    aria-label={clickable ? countryNames[code] || code : undefined}
+                    aria-pressed={clickable ? selectedCountry === code : undefined}
+                    onKeyDown={e => {
+                      if (clickable && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        handleClick(code);
+                      }
+                    }}
                   />
                 );
               });
