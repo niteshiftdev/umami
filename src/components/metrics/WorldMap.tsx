@@ -6,6 +6,7 @@ import {
   useCountryNames,
   useLocale,
   useMessages,
+  useNavigation,
   useWebsiteMetricsQuery,
 } from '@/components/hooks';
 import { getThemeColors } from '@/lib/colors';
@@ -25,6 +26,9 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
   const { locale } = useLocale();
   const { formatMessage, labels } = useMessages();
   const { countryNames } = useCountryNames(locale);
+  const { router, query, updateParams } = useNavigation();
+  const filterable = !!websiteId;
+  const selectedCountry = query.country?.startsWith('eq.') ? query.country.slice(3) : undefined;
   const visitorsLabel = formatMessage(labels.visitors).toLocaleLowerCase(locale);
   const unknownLabel = formatMessage(labels.unknown);
 
@@ -48,6 +52,14 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
     return colord(colors.map.baseColor)
       [theme === 'light' ? 'lighten' : 'darken'](0.4 * (1.0 - country.z / 100))
       .toHex();
+  };
+
+  const hasData = (code: string) => !!metrics?.find(({ x }) => x === code);
+
+  const handleClick = (code: string) => {
+    if (!filterable || code === 'AQ' || !hasData(code)) return;
+    setTooltipPopup(null);
+    router.replace(updateParams({ country: selectedCountry === code ? undefined : `eq.${code}` }));
   };
 
   const getOpacity = (code: string) => {
@@ -77,6 +89,8 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
             {({ geographies }) => {
               return geographies.map(geo => {
                 const code = ISO_COUNTRIES[geo.id];
+                const clickable = filterable && code !== 'AQ' && hasData(code);
+                const cursor = clickable ? 'pointer' : undefined;
 
                 return (
                   <Geography
@@ -86,12 +100,23 @@ export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
                     stroke={colors.map.strokeColor}
                     opacity={getOpacity(code)}
                     style={{
-                      default: { outline: 'none' },
-                      hover: { outline: 'none', fill: colors.map.hoverColor },
-                      pressed: { outline: 'none' },
+                      default: { outline: 'none', cursor },
+                      hover: { outline: 'none', fill: colors.map.hoverColor, cursor },
+                      pressed: { outline: 'none', cursor },
                     }}
                     onMouseOver={() => handleHover(code)}
                     onMouseOut={() => setTooltipPopup(null)}
+                    onClick={() => handleClick(code)}
+                    tabIndex={clickable ? 0 : -1}
+                    role={clickable ? 'button' : undefined}
+                    aria-label={clickable ? countryNames[code] || code : undefined}
+                    aria-pressed={clickable ? selectedCountry === code : undefined}
+                    onKeyDown={e => {
+                      if (clickable && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        handleClick(code);
+                      }
+                    }}
                   />
                 );
               });
